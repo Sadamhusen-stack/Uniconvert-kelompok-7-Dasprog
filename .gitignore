@@ -1,0 +1,4 @@
+# cSpell:disable 
+.venv/
+__pycache__/
+*.pyc
