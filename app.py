@@ -1,5 +1,9 @@
 # cSpell:disable
 from datetime import datetime
+import hashlib
+import json
+import urllib.request
+
 import pandas as pd
 import streamlit as st
 
@@ -23,13 +27,40 @@ st.set_page_config(
 )
 st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
 
+DEFAULT_KURS = 16000.0
+
+
+def _hash_password(password: str) -> str:
+    return hashlib.sha256(password.encode("utf-8")).hexdigest()
+
+
+USERS = {
+    "admin": _hash_password("admin123"),
+    "kelompok1": _hash_password("konversi2026"),
+}
+
+
+@st.cache_data(ttl=3600, show_spinner=False)
+def fetch_usd_to_idr_rate() -> tuple[float, str]:
+    try:
+        with urllib.request.urlopen("https://open.er-api.com/v6/latest/USD", timeout=5) as resp:
+            payload = json.loads(resp.read().decode("utf-8"))
+        rate = float(payload["rates"]["IDR"])
+        if rate > 0:
+            return round(rate, 2), "kurs online"
+    except Exception:
+        pass
+    return DEFAULT_KURS, "kurs cadangan (offline)"
+
 
 def init_state():
+    rate_online, rate_source = fetch_usd_to_idr_rate()
     defaults = {
         "page": "splash",
         "logged_in": False,
         "username": "admin",
-        "kurs_usd": 16000.0,
+        "kurs_usd": rate_online,
+        "kurs_source": rate_source,
         "history": [],
         "idr_input": 100000.0,
         "usd_input": 10.0,
@@ -47,11 +78,18 @@ def set_state_value(key: str, value: float):
     st.session_state[key] = float(value)
 
 
+def sync_online_rate():
+    fetch_usd_to_idr_rate.clear()
+    rate_online, rate_source = fetch_usd_to_idr_rate()
+    st.session_state["kurs_usd"] = rate_online
+    st.session_state["kurs_source"] = rate_source
+
+
 def add_history(kategori: str, input_str: str, hasil_str: str):
     st.session_state.history.insert(
         0,
         {
-            "WAKTU": datetime.now().strftime("%d/%m/%Y %H:%M"),
+            "WAKTU": datetime.now().strftime("%d/%m/%Y %H:%M:%S"),
             "KATEGORI": kategori,
             "INPUT": input_str,
             "HASIL": hasil_str,
@@ -95,9 +133,9 @@ def render_login():
                     Satu aplikasi untuk mengubah mata uang, berat, dan suhu tanpa membuka kalkulator.
                 </p>
                 <ul>
-                    <li>Rupiah ke Dollar dengan kurs yang bisa diatur</li>
+                    <li>Rupiah ke Dollar dengan kurs online &amp; manual</li>
                     <li>Kilogram ke Gram dalam sekali ketik</li>
-                    <li>Celcius ke Fahrenheit lengkap dengan rumus</li>
+                    <li>Celcius ke Fahrenheit lengkap dengan rumus &amp; skala</li>
                 </ul>
             </div>
             """,
@@ -110,19 +148,20 @@ def render_login():
     with col_r:
         st.write("")
         st.subheader("Selamat datang")
-        st.caption("Masuk untuk mulai menggunakan aplikasi (default: admin / 1234)")
+        st.caption("Masuk untuk mulai menggunakan aplikasi (default: admin / admin123)")
         with st.form("login_form"):
             username = st.text_input("Username", placeholder="Masukkan Username", value="admin")
             password = st.text_input("Password", type="password", placeholder="Masukkan Password")
             submitted = st.form_submit_button("Masuk", type="primary", width="stretch")
             if submitted:
-                if username.strip() and password == "1234":
+                clean_user = username.strip()
+                if clean_user and USERS.get(clean_user) == _hash_password(password):
                     st.session_state.logged_in = True
-                    st.session_state.username = username.strip()
+                    st.session_state.username = clean_user
                     st.session_state.page = "home"
                     st.rerun()
                 else:
-                    st.error("Username tidak boleh kosong dan password demo adalah **1234**.")
+                    st.error("Username atau password salah. Coba **admin / admin123** atau **kelompok1 / konversi2026**.")
 
 
 def render_sidebar():
@@ -178,7 +217,7 @@ def render_home():
             <div class="white-card">
                 <h3>⇄ Mata Uang</h3>
                 <p>Rupiah ke Dollar AS dan sebaliknya dengan kurs fleksibel.</p>
-                <span class="badge-info">1 USD = Rp {format_id(st.session_state.kurs_usd, 0)}</span>
+                <span class="badge-info">1 USD ≈ Rp {format_id(st.session_state.kurs_usd, 0)}</span>
             </div>
             """,
             unsafe_allow_html=True,
@@ -237,12 +276,18 @@ def render_currency():
             ["Rupiah → Dollar", "Dollar → Rupiah"],
             horizontal=True,
         )
-        kurs = st.number_input(
-            "Kurs (Rp per 1 USD)",
-            min_value=1.0,
-            key="kurs_usd",
-            step=100.0,
-        )
+        kurs_col, btn_col = st.columns([2.4, 1])
+        with kurs_col:
+            kurs = st.number_input(
+                "Kurs (Rp per 1 USD)",
+                min_value=1.0,
+                key="kurs_usd",
+                step=100.0,
+            )
+        with btn_col:
+            st.write("")
+            st.button("↻ Online", key="refresh_kurs", width="stretch", on_click=sync_online_rate)
+        st.caption(f"Sumber kurs awal: {st.session_state.kurs_source} (bisa diubah manual).")
 
         if arah == "Rupiah → Dollar":
             jumlah = st.number_input("Jumlah (Rp)", min_value=0.0, key="idr_input", step=10000.0)
@@ -318,6 +363,7 @@ def render_currency():
         )
         if st.button("💾 Simpan ke riwayat", type="primary", width="stretch", key="save_curr"):
             add_history("Mata Uang", input_str, hasil_str)
+            st.toast("Disimpan ke riwayat ✅")
             st.success("Disimpan ke riwayat!")
 
 
@@ -382,6 +428,7 @@ def render_weight():
         )
         if st.button("💾 Simpan ke riwayat", type="primary", width="stretch", key="save_weight"):
             add_history("Berat", input_str, hasil_str)
+            st.toast("Disimpan ke riwayat ✅")
             st.success("Disimpan ke riwayat!")
 
         st.markdown("<br>", unsafe_allow_html=True)
@@ -422,6 +469,24 @@ def render_temperature():
             rumus_str = f"({format_id(suhu_f, 1)} - 32) × 5/9 = {hasil_str}"
 
         status_text, status_cls = get_water_state(suhu_c)
+        posisi = max(0.0, min(100.0, float(suhu_c)))
+        st.markdown(
+            f"""
+            <div class="white-card" style="margin-top:0.9rem;">
+                <div style="font-weight:700; margin-bottom:0.5rem;">Skala suhu (0°C – 100°C)</div>
+                <div style="height:10px; border-radius:999px; position:relative;
+                            background:linear-gradient(90deg,#60A5FA 0%,#34D399 45%,#FBBF24 75%,#F87171 100%);">
+                    <div style="position:absolute; top:-5px; left:{posisi}%; width:20px; height:20px;
+                                border-radius:50%; background:#fff; border:3px solid #0B1F3A;
+                                transform:translateX(-50%);"></div>
+                </div>
+                <div style="display:flex; justify-content:space-between; font-size:0.78rem; opacity:0.75; margin-top:0.45rem;">
+                    <span>0 °C</span><span>50 °C</span><span>100 °C</span>
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
 
     with col_r:
         st.markdown(
@@ -437,6 +502,7 @@ def render_temperature():
         )
         if st.button("💾 Simpan ke riwayat", type="primary", width="stretch", key="save_temp"):
             add_history("Suhu", input_str, hasil_str)
+            st.toast("Disimpan ke riwayat ✅")
             st.success("Disimpan ke riwayat!")
 
         st.markdown("<br>", unsafe_allow_html=True)
