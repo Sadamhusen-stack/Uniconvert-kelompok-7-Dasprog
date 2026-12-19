@@ -1,4 +1,4 @@
-# cSpell:disable 
+# cSpell:disable
 from datetime import datetime
 import pandas as pd
 import streamlit as st
@@ -24,10 +24,9 @@ st.set_page_config(
 st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
 
 
-
 def init_state():
     defaults = {
-        "page": "splash",        
+        "page": "splash",
         "logged_in": False,
         "username": "admin",
         "kurs_usd": 16000.0,
@@ -42,6 +41,10 @@ def init_state():
     for k, v in defaults.items():
         if k not in st.session_state:
             st.session_state[k] = v
+
+
+def set_state_value(key: str, value: float):
+    st.session_state[key] = float(value)
 
 
 def add_history(kategori: str, input_str: str, hasil_str: str):
@@ -59,7 +62,6 @@ def add_history(kategori: str, input_str: str, hasil_str: str):
 init_state()
 
 
-
 def render_splash():
     st.markdown(
         """
@@ -75,10 +77,9 @@ def render_splash():
     )
     _, col_c, _ = st.columns([2, 1, 2])
     with col_c:
-        if st.button("Mulai Sekarang →", type="primary", use_container_width=True):
+        if st.button("Mulai Sekarang →", type="primary", width="stretch"):
             st.session_state.page = "login"
             st.rerun()
-
 
 
 def render_login():
@@ -113,7 +114,7 @@ def render_login():
         with st.form("login_form"):
             username = st.text_input("Username", placeholder="Masukkan Username", value="admin")
             password = st.text_input("Password", type="password", placeholder="Masukkan Password")
-            submitted = st.form_submit_button("Masuk", type="primary", use_container_width=True)
+            submitted = st.form_submit_button("Masuk", type="primary", width="stretch")
             if submitted:
                 if username.strip() and password == "1234":
                     st.session_state.logged_in = True
@@ -122,7 +123,6 @@ def render_login():
                     st.rerun()
                 else:
                     st.error("Username tidak boleh kosong dan password demo adalah **1234**.")
-
 
 
 def render_sidebar():
@@ -148,17 +148,16 @@ def render_sidebar():
         for key, label in menus:
             cls = "nav-active" if st.session_state.page == key else ""
             st.markdown(f'<div class="{cls}">', unsafe_allow_html=True)
-            if st.button(label, key=f"nav_{key}", use_container_width=True):
+            if st.button(label, key=f"nav_{key}", width="stretch"):
                 st.session_state.page = key
                 st.rerun()
             st.markdown("</div>", unsafe_allow_html=True)
 
         st.markdown("<br><br>", unsafe_allow_html=True)
-        if st.button("↪  Keluar", use_container_width=True):
+        if st.button("↪  Keluar", width="stretch"):
             st.session_state.logged_in = False
             st.session_state.page = "login"
             st.rerun()
-
 
 
 def render_home():
@@ -184,7 +183,7 @@ def render_home():
             """,
             unsafe_allow_html=True,
         )
-        if st.button("Buka Mata Uang", key="go_curr", use_container_width=True):
+        if st.button("Buka Mata Uang", key="go_curr", width="stretch"):
             st.session_state.page = "currency"
             st.rerun()
 
@@ -199,7 +198,7 @@ def render_home():
             """,
             unsafe_allow_html=True,
         )
-        if st.button("Buka Berat", key="go_weight", use_container_width=True):
+        if st.button("Buka Berat", key="go_weight", width="stretch"):
             st.session_state.page = "weight"
             st.rerun()
 
@@ -214,7 +213,7 @@ def render_home():
             """,
             unsafe_allow_html=True,
         )
-        if st.button("Buka Suhu", key="go_temp", use_container_width=True):
+        if st.button("Buka Suhu", key="go_temp", width="stretch"):
             st.session_state.page = "temperature"
             st.rerun()
 
@@ -222,10 +221,9 @@ def render_home():
     st.subheader("Aktivitas terakhir")
     if st.session_state.history:
         df = pd.DataFrame(st.session_state.history[:5])
-        st.dataframe(df, use_container_width=True, hide_index=True)
+        st.dataframe(df, width="stretch", hide_index=True)
     else:
         st.info("Belum ada riwayat konversi. Coba lakukan konversi dan tekan **Simpan ke riwayat**.")
-
 
 
 def render_currency():
@@ -242,24 +240,35 @@ def render_currency():
         kurs = st.number_input(
             "Kurs (Rp per 1 USD)",
             min_value=1.0,
-            value=float(st.session_state.kurs_usd),
+            key="kurs_usd",
             step=100.0,
         )
-        st.session_state.kurs_usd = kurs
 
         if arah == "Rupiah → Dollar":
             jumlah = st.number_input("Jumlah (Rp)", min_value=0.0, key="idr_input", step=10000.0)
             st.caption("Preset cepat:")
             p1, p2, p3 = st.columns(3)
-            if p1.button("Rp 50.000", use_container_width=True):
-                st.session_state.idr_input = 50000.0
-                st.rerun()
-            if p2.button("Rp 100.000", use_container_width=True):
-                st.session_state.idr_input = 100000.0
-                st.rerun()
-            if p3.button("Rp 1.000.000", use_container_width=True):
-                st.session_state.idr_input = 1000000.0
-                st.rerun()
+            p1.button(
+                "Rp 50.000",
+                key="preset_idr_50k",
+                width="stretch",
+                on_click=set_state_value,
+                args=("idr_input", 50000.0),
+            )
+            p2.button(
+                "Rp 100.000",
+                key="preset_idr_100k",
+                width="stretch",
+                on_click=set_state_value,
+                args=("idr_input", 100000.0),
+            )
+            p3.button(
+                "Rp 1.000.000",
+                key="preset_idr_1m",
+                width="stretch",
+                on_click=set_state_value,
+                args=("idr_input", 1000000.0),
+            )
 
             hasil = idr_to_usd(jumlah, kurs)
             hasil_str = f"$ {format_id(hasil, 2)}"
@@ -269,15 +278,27 @@ def render_currency():
             jumlah = st.number_input("Jumlah (USD)", min_value=0.0, key="usd_input", step=1.0)
             st.caption("Preset cepat:")
             p1, p2, p3 = st.columns(3)
-            if p1.button("$ 1", use_container_width=True):
-                st.session_state.usd_input = 1.0
-                st.rerun()
-            if p2.button("$ 10", use_container_width=True):
-                st.session_state.usd_input = 10.0
-                st.rerun()
-            if p3.button("$ 100", use_container_width=True):
-                st.session_state.usd_input = 100.0
-                st.rerun()
+            p1.button(
+                "$ 1",
+                key="preset_usd_1",
+                width="stretch",
+                on_click=set_state_value,
+                args=("usd_input", 1.0),
+            )
+            p2.button(
+                "$ 10",
+                key="preset_usd_10",
+                width="stretch",
+                on_click=set_state_value,
+                args=("usd_input", 10.0),
+            )
+            p3.button(
+                "$ 100",
+                key="preset_usd_100",
+                width="stretch",
+                on_click=set_state_value,
+                args=("usd_input", 100.0),
+            )
 
             hasil = usd_to_idr(jumlah, kurs)
             hasil_str = f"Rp {format_id(hasil, 0)}"
@@ -295,10 +316,9 @@ def render_currency():
             """,
             unsafe_allow_html=True,
         )
-        if st.button("💾 Simpan ke riwayat", type="primary", use_container_width=True):
+        if st.button("💾 Simpan ke riwayat", type="primary", width="stretch", key="save_curr"):
             add_history("Mata Uang", input_str, hasil_str)
             st.success("Disimpan ke riwayat!")
-
 
 
 def render_weight():
@@ -317,9 +337,14 @@ def render_weight():
             st.caption("Preset cepat:")
             p1, p2, p3, p4 = st.columns(4)
             for col, val in zip((p1, p2, p3, p4), (0.5, 1.0, 2.5, 10.0)):
-                if col.button(f"{format_id(val, 1 if val % 1 else 0)} Kg", use_container_width=True):
-                    st.session_state.kg_input = val
-                    st.rerun()
+                label = f"{format_id(val, 1 if val % 1 else 0)} Kg"
+                col.button(
+                    label,
+                    key=f"preset_kg_{val}",
+                    width="stretch",
+                    on_click=set_state_value,
+                    args=("kg_input", val),
+                )
 
             hasil = kg_to_gram(jumlah)
             input_str = f"{format_id(jumlah, 2)} Kg"
@@ -330,9 +355,14 @@ def render_weight():
             st.caption("Preset cepat:")
             p1, p2, p3 = st.columns(3)
             for col, val in zip((p1, p2, p3), (250.0, 500.0, 1000.0)):
-                if col.button(f"{format_id(val, 0)} g", use_container_width=True):
-                    st.session_state.gram_input = val
-                    st.rerun()
+                label = f"{format_id(val, 0)} g"
+                col.button(
+                    label,
+                    key=f"preset_gram_{val}",
+                    width="stretch",
+                    on_click=set_state_value,
+                    args=("gram_input", val),
+                )
 
             hasil = gram_to_kg(jumlah)
             input_str = f"{format_id(jumlah, 0)} g"
@@ -350,7 +380,7 @@ def render_weight():
             """,
             unsafe_allow_html=True,
         )
-        if st.button("💾 Simpan ke riwayat", type="primary", use_container_width=True):
+        if st.button("💾 Simpan ke riwayat", type="primary", width="stretch", key="save_weight"):
             add_history("Berat", input_str, hasil_str)
             st.success("Disimpan ke riwayat!")
 
@@ -365,7 +395,6 @@ def render_weight():
                 ]
             )
         )
-
 
 
 def render_temperature():
@@ -406,7 +435,7 @@ def render_temperature():
             """,
             unsafe_allow_html=True,
         )
-        if st.button("💾 Simpan ke riwayat", type="primary", use_container_width=True):
+        if st.button("💾 Simpan ke riwayat", type="primary", width="stretch", key="save_temp"):
             add_history("Suhu", input_str, hasil_str)
             st.success("Disimpan ke riwayat!")
 
@@ -423,7 +452,6 @@ def render_temperature():
         )
 
 
-
 def render_history():
     h_col, b_col = st.columns([3, 1])
     with h_col:
@@ -431,7 +459,7 @@ def render_history():
         st.caption("Daftar konversi yang Anda simpan pada sesi ini.")
     with b_col:
         st.write("")
-        if st.button("🗑 Hapus semua riwayat", use_container_width=True):
+        if st.button("🗑 Hapus semua riwayat", width="stretch"):
             st.session_state.history = []
             st.rerun()
 
@@ -449,10 +477,9 @@ def render_history():
     filtered = data if kategori_filter == "Semua" else [r for r in data if r["KATEGORI"] == kategori_filter]
 
     if filtered:
-        st.dataframe(pd.DataFrame(filtered), use_container_width=True, hide_index=True)
+        st.dataframe(pd.DataFrame(filtered), width="stretch", hide_index=True)
     else:
         st.info("Belum ada data pada kategori ini.")
-
 
 
 if not st.session_state.logged_in and st.session_state.page not in ("splash", "login"):
