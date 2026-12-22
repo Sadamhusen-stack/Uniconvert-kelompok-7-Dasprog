@@ -145,8 +145,8 @@ def render_home():
     st.markdown(
         """
         <div class="hero-banner">
-            <h1>Halo, Kelompok 7!</h1>
-            <p>Konversi mata uang, berat, dan suhu dalam hitungan detik.</p>
+            <h1>Halo, Kelas Dasar Pemrograman!</h1>
+            <p>Selamat Datang, silakan pilih konverter yang di inginkan</p>
         </div>
         """,
         unsafe_allow_html=True,
