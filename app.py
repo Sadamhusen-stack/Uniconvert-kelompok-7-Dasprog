@@ -114,7 +114,6 @@ def render_sidebar():
             """
             <div class="profile-card">
                 <strong>Kelompok 7</strong>
-                <span>Mode langsung aktif</span>
             </div>
             """,
             unsafe_allow_html=True,
