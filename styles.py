@@ -1,4 +1,4 @@
-# cSpell:disable 
+# cSpell:disable
 CUSTOM_CSS = """
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
@@ -23,14 +23,12 @@ html, body, [class*="css"] {
     font-family: 'Inter', sans-serif;
 }
 
-/* Latar utama abu-abu lembut (paksa terang, apa pun tema browser) */
 .stApp {
     background-color: var(--bg-main) !important;
     color: var(--ink);
     color-scheme: light;
 }
 
-/* Header atas Streamlit: transparan, bukan bar hitam */
 header[data-testid="stHeader"] {
     background: transparent !important;
 }
@@ -40,7 +38,6 @@ header[data-testid="stHeader"] *,
 }
 [data-testid="stDecoration"] { display: none; }
 
-/* Ruang konten */
 .block-container {
     padding-top: 2.5rem;
     padding-bottom: 2.5rem;
@@ -49,7 +46,6 @@ header[data-testid="stHeader"] *,
 div[data-testid="stHorizontalBlock"] { gap: 1.1rem; }
 div[data-testid="stVerticalBlock"] { gap: 0.85rem; }
 
-/* Judul */
 .stApp h1, .stApp h2 {
     color: var(--ink);
     font-weight: 800;
@@ -57,7 +53,6 @@ div[data-testid="stVerticalBlock"] { gap: 0.85rem; }
 }
 .stApp h3 { color: var(--ink); font-weight: 700; }
 
-/* ============ SIDEBAR ============ */
 section[data-testid="stSidebar"] {
     background: linear-gradient(180deg, #312e81 0%, #2e1065 100%);
     color: #ffffff;
@@ -81,7 +76,6 @@ section[data-testid="stSidebar"] .stButton > button:hover {
     background-color: rgba(255,255,255,0.14);
     border-color: rgba(255,255,255,0.32);
 }
-/* Tombol navigasi aktif */
 .nav-active > div > button {
     background-color: #4f46e5 !important;
     border-color: #a5b4fc !important;
@@ -106,7 +100,6 @@ section[data-testid="stSidebar"] .stButton > button:hover {
 }
 .profile-card strong { display: block; font-size: 0.95rem; }
 
-/* ============ KOMPONEN KUSTOM ============ */
 .hero-banner {
     background: linear-gradient(135deg, #1e1b4b 0%, #3730a3 60%, #4338ca 100%);
     color: #ffffff;
@@ -198,9 +191,6 @@ section[data-testid="stSidebar"] .stButton > button:hover {
 .state-liquid { background: #dcfce7; color: #166534; border-color: #bbf7d0; }
 .state-hot    { background: #fee2e2; color: #991b1b; border-color: #fecaca; }
 
-/* ============ WIDGET AREA UTAMA (dipaksa tema terang) ============ */
-
-/* Label widget */
 :is([data-testid="stMain"], section.main) [data-testid="stWidgetLabel"],
 :is([data-testid="stMain"], section.main) [data-testid="stWidgetLabel"] *,
 :is([data-testid="stMain"], section.main) label,
@@ -209,7 +199,6 @@ section[data-testid="stSidebar"] .stButton > button:hover {
     font-weight: 500;
 }
 
-/* Input teks / angka / password */
 :is([data-testid="stMain"], section.main) div[data-baseweb="input"],
 :is([data-testid="stMain"], section.main) div[data-baseweb="base-input"],
 :is([data-testid="stMain"], section.main) div[data-baseweb="select"] > div {
@@ -234,7 +223,6 @@ section[data-testid="stSidebar"] .stButton > button:hover {
     color: #94a3b8 !important;
     -webkit-text-fill-color: #94a3b8 !important;
 }
-/* Tombol +/- number input & ikon mata password */
 :is([data-testid="stMain"], section.main) div[data-baseweb="input"] button {
     background: #f1f3f9 !important;
     color: var(--ink) !important;
@@ -248,10 +236,8 @@ section[data-testid="stSidebar"] .stButton > button:hover {
     fill: currentColor !important;
     color: var(--ink) !important;
 }
-/* Teks "Press Enter to submit form" disembunyikan agar tidak menimpa input */
 [data-testid="InputInstructions"] { display: none !important; }
 
-/* Dropdown (selectbox) */
 div[data-baseweb="popover"] ul[role="listbox"],
 div[data-baseweb="popover"] div[data-baseweb="menu"] {
     background: #ffffff !important;
@@ -268,7 +254,6 @@ div[data-baseweb="popover"] li:hover * {
     background: #eef2ff !important;
 }
 
-/* Radio (Arah Konversi) */
 :is([data-testid="stMain"], section.main) label[data-baseweb="radio"] > div:first-child {
     background-color: #ffffff !important;
     border: 2px solid #a5b4fc !important;
@@ -282,7 +267,6 @@ div[data-baseweb="popover"] li:hover * {
     font-weight: 500;
 }
 
-/* Tombol sekunder (preset, Buka ..., Kembali) */
 :is([data-testid="stMain"], section.main) button[kind="secondary"],
 :is([data-testid="stMain"], section.main) button[data-testid="stBaseButton-secondary"],
 :is([data-testid="stMain"], section.main) button[data-testid="stBaseButton-secondaryFormSubmit"] {
@@ -309,7 +293,6 @@ div[data-baseweb="popover"] li:hover * {
     color: inherit !important;
 }
 
-/* Tombol utama (Masuk, Simpan ke riwayat) */
 :is([data-testid="stMain"], section.main) button[kind="primary"],
 :is([data-testid="stMain"], section.main) button[data-testid="stBaseButton-primary"],
 :is([data-testid="stMain"], section.main) button[data-testid="stBaseButton-primaryFormSubmit"] {
@@ -334,7 +317,6 @@ div[data-baseweb="popover"] li:hover * {
     color: #ffffff !important;
 }
 
-/* Form login */
 div[data-testid="stForm"] {
     background: #ffffff;
     border: 1px solid var(--border);
@@ -343,7 +325,6 @@ div[data-testid="stForm"] {
     box-shadow: var(--shadow-md);
 }
 
-/* Tab */
 .stTabs [data-baseweb="tab-list"] {
     gap: 0.4rem;
     border-bottom: 1px solid var(--border);
@@ -358,7 +339,6 @@ div[data-testid="stForm"] {
     font-weight: 700;
 }
 
-/* Tabel (st.table) */
 div[data-testid="stTable"] {
     background: #ffffff;
     border: 1px solid var(--border);
@@ -390,7 +370,6 @@ div[data-testid="stTable"] td {
 }
 div[data-testid="stTable"] tr:last-child td { border-bottom: none !important; }
 
-/* Dataframe & metrik */
 div[data-testid="stDataFrame"] {
     background: #ffffff;
     border: 1px solid var(--border);
@@ -407,7 +386,6 @@ div[data-testid="stMetric"] {
 }
 div[data-testid="stMetric"] * { color: var(--ink) !important; }
 
-/* ============ SPLASH & LOGIN ============ */
 .splash-box {
     background: linear-gradient(135deg, #312e81 0%, #4338ca 100%);
     color: #ffffff;
@@ -443,7 +421,6 @@ div[data-testid="stMetric"] * { color: var(--ink) !important; }
 .login-left h2 { color: #ffffff; font-weight: 800; margin-bottom: 0.6rem; }
 .login-left li { margin-bottom: 0.55rem; font-size: 0.95rem; color: #ffffff; }
 
-/* Sembunyikan footer default Streamlit */
 footer { visibility: hidden; }
 #MainMenu { visibility: hidden; }
 </style>
