@@ -1,6 +1,5 @@
 # cSpell:disable
 from datetime import datetime
-import hashlib
 import json
 import urllib.request
 
@@ -30,16 +29,6 @@ st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
 DEFAULT_KURS = 16000.0
 
 
-def _hash_password(password: str) -> str:
-    return hashlib.sha256(password.encode("utf-8")).hexdigest()
-
-
-USERS = {
-    "admin": _hash_password("admin123"),
-    "kelompok1": _hash_password("konversi2026"),
-}
-
-
 @st.cache_data(ttl=3600, show_spinner=False)
 def fetch_usd_to_idr_rate() -> tuple[float, str]:
     try:
@@ -57,8 +46,6 @@ def init_state():
     rate_online, rate_source = fetch_usd_to_idr_rate()
     defaults = {
         "page": "splash",
-        "logged_in": False,
-        "username": "admin",
         "kurs_usd": rate_online,
         "kurs_source": rate_source,
         "history": [],
@@ -116,62 +103,18 @@ def render_splash():
     _, col_c, _ = st.columns([2, 1, 2])
     with col_c:
         if st.button("Mulai Sekarang →", type="primary", width="stretch"):
-            st.session_state.page = "login"
+            st.session_state.page = "home"
             st.rerun()
-
-
-def render_login():
-    st.write("")
-    col_l, col_r = st.columns([1.15, 1], gap="large")
-    with col_l:
-        st.markdown(
-            """
-            <div class="login-left">
-                <div style="font-weight:800; font-size:1.1rem; margin-bottom:2rem;">⇄ UniConvert</div>
-                <h2>Konversi cepat, hasil tepat.</h2>
-                <p style="opacity:0.88; margin-bottom:1.25rem;">
-                    Satu aplikasi untuk mengubah mata uang, berat, dan suhu tanpa membuka kalkulator.
-                </p>
-                <ul>
-                    <li>Rupiah ke Dollar dengan kurs online &amp; manual</li>
-                    <li>Kilogram ke Gram dalam sekali ketik</li>
-                    <li>Celcius ke Fahrenheit lengkap dengan rumus &amp; skala</li>
-                </ul>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-        if st.button("← Kembali"):
-            st.session_state.page = "splash"
-            st.rerun()
-
-    with col_r:
-        st.write("")
-        st.subheader("Selamat datang")
-        st.caption("Masuk untuk mulai menggunakan aplikasi (default: admin / admin123)")
-        with st.form("login_form"):
-            username = st.text_input("Username", placeholder="Masukkan Username", value="admin")
-            password = st.text_input("Password", type="password", placeholder="Masukkan Password")
-            submitted = st.form_submit_button("Masuk", type="primary", width="stretch")
-            if submitted:
-                clean_user = username.strip()
-                if clean_user and USERS.get(clean_user) == _hash_password(password):
-                    st.session_state.logged_in = True
-                    st.session_state.username = clean_user
-                    st.session_state.page = "home"
-                    st.rerun()
-                else:
-                    st.error("Username atau password salah. Coba **admin / admin123** atau **kelompok1 / konversi2026**.")
 
 
 def render_sidebar():
     with st.sidebar:
         st.markdown('<div class="brand-box">⇄ UniConvert</div>', unsafe_allow_html=True)
         st.markdown(
-            f"""
+            """
             <div class="profile-card">
-                <strong>{st.session_state.username}</strong>
-                <span>Pengguna aktif</span>
+                <strong>Kelompok 7</strong>
+                <span>Mode langsung aktif</span>
             </div>
             """,
             unsafe_allow_html=True,
@@ -193,17 +136,16 @@ def render_sidebar():
             st.markdown("</div>", unsafe_allow_html=True)
 
         st.markdown("<br><br>", unsafe_allow_html=True)
-        if st.button("↪  Keluar", width="stretch"):
-            st.session_state.logged_in = False
-            st.session_state.page = "login"
+        if st.button("↪  Layar Awal", width="stretch"):
+            st.session_state.page = "splash"
             st.rerun()
 
 
 def render_home():
     st.markdown(
-        f"""
+        """
         <div class="hero-banner">
-            <h1>Halo, {st.session_state.username}!</h1>
+            <h1>Halo, Kelompok 7!</h1>
             <p>Konversi mata uang, berat, dan suhu dalam hitungan detik.</p>
         </div>
         """,
@@ -548,13 +490,8 @@ def render_history():
         st.info("Belum ada data pada kategori ini.")
 
 
-if not st.session_state.logged_in and st.session_state.page not in ("splash", "login"):
-    st.session_state.page = "login"
-
 if st.session_state.page == "splash":
     render_splash()
-elif st.session_state.page == "login":
-    render_login()
 else:
     render_sidebar()
     if st.session_state.page == "home":
